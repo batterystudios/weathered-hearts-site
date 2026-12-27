@@ -1,0 +1,26 @@
+name: Deploy to Dreamhost
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: deploy, cancel-in-progress: false }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload
+        env:
+          SSH_KEY: ${{ secrets.DREAMHOST_SSH_KEY }}
+          # Public details of the server, so they don't need to be secrets
+          KNOWN_HOSTS: vps38583.dreamhostps.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAil5kBUmt5tYvwSkXyGzWfuhwJ8yI0W0BICZ0j774pI
+          TARGET: dh_74983r@vps38583.dreamhostps.com
+          WEB_DIR: /home/dh_74983r/theweatheredhearts.com
+        run: |
+          if [ -z "$SSH_KEY" ]; then echo "::warning::Nothing uploaded: the DREAMHOST_SSH_KEY secret isn't set yet"; exit 0; fi
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The upload removes anything that isn't part of the site, so stop unless this is the band site's folder
+          ssh -i ~/.ssh/id_deploy "$TARGET" "grep -q 'The Weathered Hearts' '$WEB_DIR/index.html' && test ! -e '$WEB_DIR/wp-config.php'" || { echo "::error::Couldn't log in, or $WEB_DIR isn't the band site's folder. Nothing was changed."; exit 1; }
+          rsync -rlptz --delete --itemize-changes --exclude '.well-known/' --exclude '.dh-diag' -e "ssh -i ~/.ssh/id_deploy" site/ "$TARGET:$WEB_DIR/"
