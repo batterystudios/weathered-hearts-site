@@ -238,6 +238,8 @@ nav a{background:linear-gradient(var(--lamp),var(--lamp)) 0 100%/0 2px no-repeat
 .single{padding-top:clamp(130px,13vw,190px)}
 .grass{left:0;right:0;bottom:0;height:clamp(84px,9vw,118px);background:url(img/grass.webp) 50% 100%/auto 100% repeat-x}
 .single{padding-bottom:clamp(120px,13vw,180px)}
+.script{display:block;width:clamp(196px,23.5vw,350px);height:auto}
+@media(max-width:760px){.script{width:236px}}
 .single .art{box-shadow:0 18px 40px rgb(90 50 55/.28)}
 .single .back::before{content:"";position:absolute;inset:-7%;background:url(img/blossom.webp) center/cover;opacity:.6;animation:sway 19s ease-in-out infinite alternate}
 .single .back::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(237 217 214/.25),rgb(237 217 214/.86) 48%)}
@@ -271,7 +273,7 @@ dt{font-weight:600}dd{margin:0}
   <div class="in">
     <img class="art" src="img/benson.webp" width="1400" height="1400" loading="lazy" alt="Benson single cover: a girl with a red backpack leaving a schoolyard under pink blossoms, looking back over her shoulder">
     <div>
-      <h2 id="h-b">Benson</h2>
+      <h2 id="h-b"><img class="script" src="img/benson-script.svg" width="1000" height="360" alt="Benson"></h2>
       <p>The first single, and the song that opens the album. It starts on a spring day, with a girl, an unlucky penny and the feeling that something isn’t right.</p>
       <div class="play">
         <button id="toggle" type="button" aria-label="Play Benson"><svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path id="icon" fill="currentColor" d="M3 0v24l19-12z"/></svg></button>
