@@ -8,6 +8,6 @@ theweatheredhearts.com, a one-page site in plain HTML, hosted on Dreamhost. Ther
 - The upload logs in with the private key in the GitHub secret `DREAMHOST_SSH_KEY`. Its public half is in `~/.ssh/authorized_keys` for the Dreamhost user.
 
 ## Still to do
-- Email signup: the section was left out at launch and needs an email service.
+- Email signup: replace `KIT_FORM_ID` in `site/index.html` with the number from the Kit form's embed code, then send a test signup before this goes to `main`.
 - Band social and streaming links.
 - On release day, change "Spring 2027" and add the listening links.
