@@ -323,25 +323,21 @@ dt{font-weight:600}dd{margin:0}
 @keyframes slide{from{transform:translateY(-6%)}to{transform:translateY(6%)}}
 .story ol{list-style:none;margin:32px 0 0;padding:0}
 .story li{position:relative;display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:16px;padding:14px 0 14px 34px}
-/* Each year is a lamp on a wire. A spark runs down the wire and each lamp comes on as it arrives (see "The timeline" in the script) */
+/* Each year is a lamp on a wire. They come on one at a time, and the current one is highlighted (see "The timeline" in the script) */
 .story li:not(:last-child)::before{content:"";position:absolute;left:6px;top:27px;bottom:-27px;width:2px;background:rgb(228 220 204/.2)}
-/* Only transforms and opacity move here, so phones don't have to repaint the photo behind */
-.story .run,.story .spark,.story .halo{position:absolute;pointer-events:none}
-.story .run,.story .spark{left:6px;top:27px;width:2px;height:100%}
-.story .run{background:rgb(242 174 106/.7);transform:scaleY(0);transform-origin:top}
-.story .go .run{transform:none}.story .go .spark{transform:translateY(100%);opacity:1}.story .done .spark{opacity:0}
-.story .go .run,.story .go .spark{transition:transform .95s cubic-bezier(.45,.05,.5,1),opacity .2s}
-.story .spark{opacity:0}
-.story .spark::after{content:"";position:absolute;left:-10px;top:-11px;width:22px;height:22px;border-radius:50%;background:radial-gradient(closest-side,#fff1da 16%,rgb(255 196 128/.75) 34%,transparent)}
-.story li:last-child :is(.run,.spark){display:none}
-.story .halo{left:-33px;top:-13px;width:80px;height:80px;border-radius:50%;background:radial-gradient(closest-side,#ffe3bd 22%,rgb(242 174 106/.55) 28%,transparent);opacity:0;z-index:1}
+/* Only transforms and opacity change here, so phones don't have to repaint the photo behind */
+.story .wire,.story .glow,.story .wash{position:absolute;pointer-events:none;opacity:0;transition:opacity 1.1s ease-in-out}
+.story .wire{left:6px;top:27px;width:2px;height:100%;background:var(--lamp)}
+.story li:last-child .wire{display:none}
+.story .glow{left:-33px;top:-13px;width:80px;height:80px;border-radius:50%;background:radial-gradient(closest-side,rgb(255 214 160/.8) 16%,rgb(242 174 106/.42) 34%,transparent)}
+.story .wash{inset:0 -14px 0 -24px;background:linear-gradient(90deg,transparent,rgb(242 174 106/.2) 22%,rgb(242 174 106/.08) 62%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
+.story .lit .wire{opacity:.45}.story .on .wire{opacity:1}.story .on :is(.glow,.wash){opacity:1}
 .story li::after{content:"";position:absolute;left:0;top:20px;width:14px;height:14px;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 4px rgb(242 174 106/.16),0 0 26px 6px rgb(242 174 106/.5)}
 @media(max-width:520px){.story li{grid-template-columns:5.4em minmax(0,1fr);gap:12px;padding-left:30px}}
-.story li b,.story li span{transition:opacity .7s}
+.story li b,.story li span{position:relative;z-index:1;transition:opacity 1.1s ease-in-out}.story li::after{z-index:1;transition:transform 1.1s ease-in-out,background 1.1s}
 .js .story li:not(.lit)::after{background:#4c4a48;box-shadow:none}
-.js .story li:not(.lit) b,.js .story li:not(.lit) span{opacity:.38}
-.story .lit .halo{animation:flare 1.5s ease-out}
-@keyframes flare{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.1)}}
+.js .story li:not(.on)>:is(b,span){opacity:.62}.js .story .all li>:is(b,span){opacity:1}
+.story li.on::after{transform:scale(1.3)}
 .story b{font:600 19px/1.4 Besley,Georgia,serif;color:var(--lamp)}
 @media(max-width:760px){.story .in{grid-template-columns:minmax(0,1fr)}.story .pic{aspect-ratio:1;height:auto}}
 </style>
@@ -480,19 +476,21 @@ if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matche
  tilt.onpointermove=e=>{const b=tilt.getBoundingClientRect();lean(((e.clientX-b.left)/b.width*2-1).toFixed(2),((e.clientY-b.top)/b.height*2-1).toFixed(2))};
  tilt.onpointerleave=()=>lean(0,0);
 }
-// The timeline: a spark runs from year to year, waits for the next one to be on screen, and starts over once the list has been out of sight
-const list=document.querySelector('.story ol'),years=[...list.children],inSight=new Set();
+// The timeline: each year is highlighted in turn and held, waiting if the next isn't on screen yet. It rests on the last
+// one, and starts over once the list has been out of sight
+const list=document.querySelector('.story ol'),years=[...list.children],inSight=new Set(),HOLD=4000;
 let at=-1,wait=0;
-years.forEach(y=>y.insertAdjacentHTML('beforeend','<i class="run"></i><i class="spark"></i><i class="halo"></i>'));
-const arrive=()=>{years[at]?.classList.add('done');years[++at].classList.add('lit');wait=setTimeout(()=>{wait=0;travel()},380)};
+years.forEach(y=>y.insertAdjacentHTML('beforeend','<i class="wash"></i><i class="wire"></i><i class="glow"></i>'));
+const reset=()=>{clearTimeout(wait);wait=0;at=-1;list.classList.remove('all');years.forEach(y=>y.classList.remove('lit','on'))};
 const travel=()=>{
- if(rest){clearTimeout(wait);wait=0;at=years.length-1;years.forEach(y=>y.classList.add('lit','go','done'));return}
+ if(rest){reset();list.classList.add('all');years.forEach(y=>y.classList.add('lit'));return}
  if(wait||!years.slice(at+1).some(y=>inSight.has(y)))return;
- if(at<0)arrive();else{years[at].classList.add('go');wait=setTimeout(arrive,950)}
+ list.classList.remove('all');years[at]?.classList.remove('on');years[++at].classList.add('lit','on');
+ wait=setTimeout(()=>{wait=0;travel()},HOLD)
 };
 const watch=new IntersectionObserver(es=>{es.forEach(e=>inSight[e.isIntersecting?'add':'delete'](e.target));travel()},{rootMargin:'0px 0px -14% 0px',threshold:.5});
 years.forEach(y=>watch.observe(y));
-new IntersectionObserver(([e])=>{if(!e.isIntersecting&&!rest){clearTimeout(wait);wait=0;at=-1;years.forEach(y=>y.classList.remove('lit','go','done'))}}).observe(list);
+new IntersectionObserver(([e])=>{if(!e.isIntersecting&&!rest)reset()}).observe(list);
 const still=v=>{rest=v||calm;weather();travel();root.classList.toggle('still',v);$('motion').textContent=v?'Play motion':'Pause motion'};
 let off=false;try{off=localStorage.getItem('still')==='1'}catch{}
 still(off);$('motion').hidden=false;
