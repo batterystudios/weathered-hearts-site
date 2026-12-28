@@ -71,7 +71,7 @@ a{color:inherit;text-underline-offset:4px}
    "@id": "https://theweatheredhearts.com/#band",
    "name": "The Weathered Hearts",
    "url": "https://theweatheredhearts.com/",
-   "description": "A songwriting duo: singer Calum McErlean, and Chris Rand on guitar, bass, keyboards and programming. They played together in the Vancouver band Tremble in the late 1990s and have written songs together since it folded in 1998.",
+   "description": "A songwriting duo: singer Calum McErlean, and Chris Rand on guitar, bass, keyboards and programming. They played together in the Vancouver band Tremble in the mid-1990s and have written songs together since it folded in 1996.",
    "genre": [
     "Rock",
     "Pop"
@@ -323,13 +323,25 @@ dt{font-weight:600}dd{margin:0}
 @keyframes slide{from{transform:translateY(-6%)}to{transform:translateY(6%)}}
 .story ol{list-style:none;margin:32px 0 0;padding:0}
 .story li{position:relative;display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:16px;padding:14px 0 14px 34px}
-/* Each year is a lamp on a wire, and comes on as you reach it */
-.story li::before{content:"";position:absolute;left:6px;top:0;bottom:0;width:2px;background:rgb(228 220 204/.2)}
-.story li:first-child::before{top:27px}.story li:last-child::before{bottom:calc(100% - 27px)}
+/* Each year is a lamp on a wire. A spark runs down the wire and each lamp comes on as it arrives (see "The timeline" in the script) */
+.story li:not(:last-child)::before{content:"";position:absolute;left:6px;top:27px;bottom:-27px;width:2px;background:rgb(228 220 204/.2)}
+/* Only transforms and opacity move here, so phones don't have to repaint the photo behind */
+.story .run,.story .spark,.story .halo{position:absolute;pointer-events:none}
+.story .run,.story .spark{left:6px;top:27px;width:2px;height:100%}
+.story .run{background:rgb(242 174 106/.7);transform:scaleY(0);transform-origin:top}
+.story .go .run{transform:none}.story .go .spark{transform:translateY(100%);opacity:1}.story .done .spark{opacity:0}
+.story .go .run,.story .go .spark{transition:transform .95s cubic-bezier(.45,.05,.5,1),opacity .2s}
+.story .spark{opacity:0}
+.story .spark::after{content:"";position:absolute;left:-10px;top:-11px;width:22px;height:22px;border-radius:50%;background:radial-gradient(closest-side,#fff1da 16%,rgb(255 196 128/.75) 34%,transparent)}
+.story li:last-child :is(.run,.spark){display:none}
+.story .halo{left:-33px;top:-13px;width:80px;height:80px;border-radius:50%;background:radial-gradient(closest-side,#ffe3bd 22%,rgb(242 174 106/.55) 28%,transparent);opacity:0;z-index:1}
 .story li::after{content:"";position:absolute;left:0;top:20px;width:14px;height:14px;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 4px rgb(242 174 106/.16),0 0 26px 6px rgb(242 174 106/.5)}
 @media(max-width:520px){.story li{grid-template-columns:5.4em minmax(0,1fr);gap:12px;padding-left:30px}}
-.js .story li:not(.in-view)::after{background:#4c4a48;box-shadow:none}
-.story li.in-view::after{animation:strike 1.3s calc(var(--n)*320ms) backwards}
+.story li b,.story li span{transition:opacity .7s}
+.js .story li:not(.lit)::after{background:#4c4a48;box-shadow:none}
+.js .story li:not(.lit) b,.js .story li:not(.lit) span{opacity:.38}
+.story .lit .halo{animation:flare 1.5s ease-out}
+@keyframes flare{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.1)}}
 .story b{font:600 19px/1.4 Besley,Georgia,serif;color:var(--lamp)}
 @media(max-width:760px){.story .in{grid-template-columns:minmax(0,1fr)}.story .pic{aspect-ratio:1;height:auto}}
 </style>
@@ -342,8 +354,8 @@ dt{font-weight:600}dd{margin:0}
       <p>For decades they kept at it, living far apart, playing in other bands and getting on with everyday life, and recording the odd demo whenever they could. The pile of songs kept growing.</p>
       <p>There’s no loyalty to one genre or era here. It’s about melody, harmony and the craft of a good song.</p>
       <ol>
-        <li><b>Late ’90s</b><span>Chris and Calum play together in the Vancouver band Tremble.</span></li>
-        <li><b>1998</b><span>Tremble folds. The two of them start writing again right away.</span></li>
+        <li><b style="white-space:nowrap">Mid-’90s</b><span>Chris and Calum play together in the Vancouver band Tremble.</span></li>
+        <li><b>1996</b><span>Tremble folds. The two of them start writing again right away.</span></li>
         <li><b>Since then</b><span>More than 25 years of songs, written and rewritten.</span></li>
         <li><b>Spring 2027</b><span>The first album, once and for all.</span></li>
       </ol>
@@ -457,7 +469,7 @@ document.addEventListener('visibilitychange',weather);
 $('petals').innerHTML=[[4,15,17,0,90],[13,11,23,9,140],[24,17,15,4,60],[33,12,20,15,120],[45,14,18,7,-70],[56,10,25,2,110],[66,16,16,11,-90],[77,12,21,5,70],[86,15,18,13,-120],[95,11,24,18,-160]]
  .map(([x,z,d,w,g])=>`<i style="--x:${x}%;--s:${z*1.6}px;--d:${d}s;--w:-${w}s;--g:${g}px"></i>`).join('');
 // Bring things in as they come into view, and rest the moving backgrounds that are out of sight
-document.querySelectorAll('main .in').forEach(box=>box.querySelectorAll(':scope>.art,:scope>.tilt,:scope>.pic,h2,p:not(.time,#said),.play,dl,li,form,.in>div>a').forEach((e,i)=>{e.classList.add('rise');e.style.setProperty('--n',e.matches('li')?[...e.parentNode.children].indexOf(e):Math.min(i,5))}));
+document.querySelectorAll('main .in').forEach(box=>box.querySelectorAll(':scope>.art,:scope>.tilt,:scope>.pic,h2,p:not(.time,#said),.play,dl,form,.in>div>a').forEach((e,i)=>{e.classList.add('rise');e.style.setProperty('--n',Math.min(i,5))}));
 const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in-view');seen.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
 document.querySelectorAll('.rise').forEach(e=>seen.observe(e));
 const near=new IntersectionObserver(es=>es.forEach(e=>{e.target.classList.toggle('off',!e.isIntersecting);if(e.target.id==='top'){shown=e.isIntersecting;weather()}}));
@@ -468,7 +480,20 @@ if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matche
  tilt.onpointermove=e=>{const b=tilt.getBoundingClientRect();lean(((e.clientX-b.left)/b.width*2-1).toFixed(2),((e.clientY-b.top)/b.height*2-1).toFixed(2))};
  tilt.onpointerleave=()=>lean(0,0);
 }
-const still=v=>{rest=v||calm;weather();root.classList.toggle('still',v);$('motion').textContent=v?'Play motion':'Pause motion'};
+// The timeline: a spark runs from year to year, waits for the next one to be on screen, and starts over once the list has been out of sight
+const list=document.querySelector('.story ol'),years=[...list.children],inSight=new Set();
+let at=-1,wait=0;
+years.forEach(y=>y.insertAdjacentHTML('beforeend','<i class="run"></i><i class="spark"></i><i class="halo"></i>'));
+const arrive=()=>{years[at]?.classList.add('done');years[++at].classList.add('lit');wait=setTimeout(()=>{wait=0;travel()},380)};
+const travel=()=>{
+ if(rest){clearTimeout(wait);wait=0;at=years.length-1;years.forEach(y=>y.classList.add('lit','go','done'));return}
+ if(wait||!years.slice(at+1).some(y=>inSight.has(y)))return;
+ if(at<0)arrive();else{years[at].classList.add('go');wait=setTimeout(arrive,950)}
+};
+const watch=new IntersectionObserver(es=>{es.forEach(e=>inSight[e.isIntersecting?'add':'delete'](e.target));travel()},{rootMargin:'0px 0px -14% 0px',threshold:.5});
+years.forEach(y=>watch.observe(y));
+new IntersectionObserver(([e])=>{if(!e.isIntersecting&&!rest){clearTimeout(wait);wait=0;at=-1;years.forEach(y=>y.classList.remove('lit','go','done'))}}).observe(list);
+const still=v=>{rest=v||calm;weather();travel();root.classList.toggle('still',v);$('motion').textContent=v?'Play motion':'Pause motion'};
 let off=false;try{off=localStorage.getItem('still')==='1'}catch{}
 still(off);$('motion').hidden=false;
 $('motion').onclick=()=>{off=!off;still(off);try{localStorage.setItem('still',off?1:0)}catch{}};
